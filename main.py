@@ -34,6 +34,22 @@ def main():
     with open(path, "w", encoding="utf-8", newline="\n") as handle:
         handle.write(ENTRY_TEXT)
     os.chmod(path, 0o644)
+    # Validation guard: read back the written entry and fail loudly
+    # if it is not exactly the approved text, length, or sentence count.
+    with open(path, "r", encoding="utf-8", newline="\n") as handle:
+        written = handle.read()
+    if written != ENTRY_TEXT:
+        raise SystemExit(
+            "entry mismatch: written text differs from ENTRY_TEXT"
+        )
+    if not 1 <= len(written) <= 250:
+        raise SystemExit(
+            "entry length out of range: %d chars" % len(written)
+        )
+    if written.count(".") > 2:
+        raise SystemExit(
+            "entry has more than 2 sentences: %d periods" % written.count(".")
+        )
 
 
 if __name__ == "__main__":
